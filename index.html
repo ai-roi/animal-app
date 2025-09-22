@@ -1,125 +1,361 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>アニマルコミュニケーション診断</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="manifest" href="manifest.json">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f3f4f6;
-    }
-    .result-card {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.7s ease-in-out, transform 0.7s ease-in-out;
-    }
-    .result-card.is-revealed {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    #diagnoseGifContainer {
-      transition: all 0.5s ease-in-out;
-      z-index: 50;
-    }
-    .top-info {
-      font-size: 0.75rem;
-      line-height: 1rem;
-      color: #ffffff;
-      background-color: rgba(0, 0, 0, 0.4);
-      padding: 0.25rem 0.5rem;
-      border-radius: 0.5rem;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>アニマルコミュニケーション診断</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f4f6;
+    }
+    .result-card {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease-in-out, transform 0.7s ease-in-out;
+    }
+    .result-card.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #diagnoseGifContainer {
+      transition: all 0.5s ease-in-out;
+      z-index: 50;
+    }
+    .top-info {
+      font-size: 0.75rem;
+      line-height: 1rem;
+      color: #ffffff;
+      background-color: rgba(0, 0, 0, 0.4);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.5rem;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  </style>
 </head>
 <body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+  <!-- Mobile UI Top Info -->
+  <div class="fixed top-2 left-2 z-50 md:hidden">
+    <div class="flex flex-col space-y-1">
+      <span class="top-info">アニマルコミュニケーションアプリ</span>
+      <span class="top-info">AIろい製作委員会テンプレ</span>
+      <span class="top-info">オフライン</span>
+    </div>
+  </div>
 
-  <!-- 上部固定情報 -->
-  <div class="fixed top-2 left-2 z-50 md:hidden">
-    <div class="flex flex-col space-y-1">
-      <span class="top-info">アニマルコミュニケーションアプリ</span>
-      <span class="top-info">AIろい製作委員会テンプレ</span>
-      <span class="top-info">オフライン</span>
-    </div>
-  </div>
+  <div class="container mx-auto max-w-2xl relative">
+    <!-- Profile Section -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-6 md:flex">
+      <div class="md:flex-shrink-0 relative">
+        <!-- Profile Video -->
+        <video id="profileVideo" class="h-48 w-full object-cover md:w-48" autoplay loop muted playsinline></video>
+        <div id="profileTag" class="absolute top-2 left-2 bg-indigo-500 text-white text-xs font-bold px-2 py-1 rounded-full uppercase"></div>
+      </div>
+      <div class="p-8">
+        <h2 id="profileName" class="block mt-1 text-2xl leading-tight font-medium text-black"></h2>
+        <p id="profileBio" class="mt-2 text-gray-500"></p>
+        <a href="https://www.example.com" target="_blank" class="block mt-4 text-indigo-500 hover:text-indigo-700 font-bold transition duration-300">公式サイトはこちら</a>
+      </div>
+    </div>
 
-  <div class="container mx-auto max-w-2xl relative">
-    <!-- プロフィール -->
-    <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-6 md:flex">
-      <div class="md:flex-shrink-0 relative">
-        <video id="profileVideo" class="h-48 w-full object-cover md:w-48" autoplay loop muted playsinline></video>
-        <div id="profileTag" class="absolute top-2 left-2 bg-indigo-500 text-white text-xs font-bold px-2 py-1 rounded-full uppercase"></div>
-      </div>
-      <div class="p-8">
-        <h2 id="profileName" class="block mt-1 text-2xl leading-tight font-medium text-black"></h2>
-        <p id="profileBio" class="mt-2 text-gray-500"></p>
-        <a href="https://www.example.com" target="_blank" class="block mt-4 text-indigo-500 hover:text-indigo-700 font-bold transition duration-300">公式サイトはこちら</a>
-      </div>
-    </div>
+    <!-- Form Section -->
+    <div class="bg-white rounded-xl shadow-lg p-8">
+      <h3 class="text-xl font-semibold text-gray-800 mb-6">診断フォーム</h3>
 
-    <!-- 診断フォーム -->
-    <div class="bg-white rounded-xl shadow-lg p-8">
-      <h3 class="text-xl font-semibold text-gray-800 mb-6">診断フォーム</h3>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="petType">ペットの種類</label>
+        <select id="petType" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="dog">犬</option>
+          <option value="cat">猫</option>
+        </select>
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="petBirth">ペットの生年月日</label>
+        <input type="date" id="petBirth" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="ownerBirth">飼い主の生年月日</label>
+        <input type="date" id="ownerBirth" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="todayDate">本日の日付</label>
+        <input type="date" id="todayDate" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+      <div class="mb-6">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="question">質問</label>
+        <select id="question" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+      </div>
+      <button id="startBtn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg focus:outline-none focus:shadow-outline w-full transition duration-300">
+        診断開始
+      </button>
+    </div>
 
-      <div class="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="petType">ペットの種類</label>
-        <select id="petType" class="shadow border rounded w-full py-2 px-3">
-          <option value="dog">犬</option>
-          <option value="cat">猫</option>
-        </select>
-      </div>
-      <div class="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="petBirth">ペットの生年月日</label>
-        <input type="date" id="petBirth" class="shadow border rounded w-full py-2 px-3">
-      </div>
-      <div class="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="ownerBirth">飼い主の生年月日</label>
-        <input type="date" id="ownerBirth" class="shadow border rounded w-full py-2 px-3">
-      </div>
-      <div class="mb-4">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="todayDate">本日の日付</label>
-        <input type="date" id="todayDate" class="shadow border rounded w-full py-2 px-3">
-      </div>
-      <div class="mb-6">
-        <label class="block text-gray-700 text-sm font-bold mb-2" for="question">質問</label>
-        <select id="question" class="shadow border rounded w-full py-2 px-3"></select>
-      </div>
-      <button id="startBtn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg w-full">診断開始</button>
-    </div>
+    <!-- Result Section -->
+    <div id="resultBox" class="result-card hidden mt-6 p-8 rounded-xl shadow-lg">
+      <h3 class="text-xl font-semibold mb-4">診断結果</h3>
+      <div class="flex flex-col items-center">
+        <img id="scoreImage" class="w-48 h-48 rounded-full mb-4 object-cover border-4" alt="診断スコア画像">
+        <p id="scoreText" class="text-lg font-bold text-center"></p>
+        <p id="personalityText" class="mt-2 text-md text-gray-800 text-center"></p>
+        <p id="adviceText" class="mt-2 text-center text-gray-700"></p>
+      </div>
+    </div>
 
-    <!-- 結果表示 -->
-    <div id="resultBox" class="result-card hidden mt-6 p-8 rounded-xl shadow-lg">
-      <h3 class="text-xl font-semibold mb-4">診断結果</h3>
-      <div class="flex flex-col items-center">
-        <img id="scoreImage" class="w-48 h-48 rounded-full mb-4 object-cover border-4" alt="診断スコア画像">
-        <p id="scoreText" class="text-lg font-bold text-center"></p>
-        <p id="personalityText" class="mt-2 text-md text-gray-800 text-center"></p>
-        <p id="adviceText" class="mt-2 text-center text-gray-700"></p>
-      </div>
-    </div>
+    <!-- Diagnose GIF and Skip button -->
+    <div id="diagnoseGifContainer" class="absolute inset-0 bg-white bg-opacity-90 hidden flex-col items-center justify-center rounded-xl shadow-lg">
+      <img id="diagnoseGif" class="w-2/3 max-w-sm mb-4" alt="診断中GIF">
+      <div id="skipButtonContainer" class="hidden">
+        <button id="skipBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-full transition duration-300">スキップ</button>
+      </div>
+    </div>
+  </div>
 
-    <!-- 診断中GIF -->
-    <div id="diagnoseGifContainer" class="absolute inset-0 bg-white bg-opacity-90 hidden flex-col items-center justify-center rounded-xl shadow-lg">
-      <img id="diagnoseGif" class="w-2/3 max-w-sm mb-4" alt="診断中GIF">
-      <div id="skipButtonContainer" class="hidden">
-        <button id="skipBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-full">スキップ</button>
-      </div>
-    </div>
-  </div>
+  <!-- Custom Modal for Alerts -->
+  <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-lg p-6 shadow-lg text-center">
+      <p id="modalMessage" class="text-lg text-gray-800 mb-4"></p>
+      <button id="modalCloseBtn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg focus:outline-none">閉じる</button>
+    </div>
+  </div>
 
-  <!-- モーダル -->
-  <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-lg p-6 shadow-lg text-center">
-      <p id="modalMessage" class="text-lg text-gray-800 mb-4"></p>
-      <button id="modalCloseBtn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg">閉じる</button>
-    </div>
-  </div>
+<script>
+  // アプリケーション設定
+  const SETTINGS = {
+    profile: {
+      videoSrc: "https://placehold.co/192x192/4F46E5/ffffff/mp4?text=AC",
+      imageSrc: "images/profile.png",
+      name: "アニマルコミュニケーター",
+      tag: "公式",
+      bio: "犬と猫それぞれに合わせた質問とロジックで診断します。あなたのペットの気持ちを知ってみませんか？"
+    },
+    diagnose: {
+      gifSrc: "https://placehold.co/192x192/4F46E5/ffffff/gif?text=診断中",
+      durationMs: 2500,
+      allowSkip: true
+    },
+    questions: {
+      dog: [
+        "散歩は好き？", "ボール遊びは好き？", "知らない人に友好的？",
+        "他の犬と仲良くできる？", "吠えることが多い？", "食欲は旺盛？",
+        "水遊びは好き？", "車での移動は平気？", "飼い主の指示をよく聞く？",
+        "抱っこは好き？", "外出が好き？", "新しい場所に興味を持つ？",
+        "警戒心は強い？", "甘えることが多い？", "落ち着きがある？"
+      ],
+      cat: [
+        "高い場所は好き？", "毛づくろいをよくする？", "知らない人に警戒する？",
+        "他の猫と仲良くできる？", "膝に乗るのが好き？", "食欲は旺盛？",
+        "水が苦手？", "窓の外を見るのが好き？", "撫でられるのが好き？",
+        "新しい環境にすぐ慣れる？", "おもちゃで遊ぶのが好き？", "静かな場所が好き？",
+        "好奇心は強い？", "甘えることが多い？", "落ち着きがある？"
+      ]
+    },
+    responses: {
+      dog: {
+        high: { score: 80, text: "とても良い関係です！このまま散歩や遊びを通じて信頼関係を深めましょう。" },
+        mid: { score: 60, text: "まずまずの関係です。散歩や遊びの時間を少し増やすとさらに良くなります。" },
+        low: { score: 0, text: "少し距離があるようです。スキンシップや声かけを増やして安心感を与えましょう。" }
+      },
+      cat: {
+        high: { score: 80, text: "とても良い関係です！静かな時間やお気に入りの遊びでさらに絆を深めましょう。" },
+        mid: { score: 60, text: "まずまずの関係です。猫のペースに合わせて接すると信頼が深まります。" },
+        low: { score: 0, text: "少し距離があるようです。無理せず、猫が近づいてくるのを待ちましょう。" }
+      }
+    },
+    scoreAssets: {
+      high: { img: "images/score_high.png", color: "border-indigo-500" },
+      mid: { img: "images/score_mid.png", color: "border-yellow-500" },
+      low: { img: "images/score_low.png", color: "border-red-500" }
+    },
+    personalities: ["甘えん坊", "寂しがり屋", "やんちゃ", "おとなしい", "気分屋"]
+  };
 
-  <script src="app.js"></script>
+  // --- DOM要素の取得 ---
+  const questionSelect = document.getElementById("question");
+  const petTypeSelect = document.getElementById("petType");
+  const petBirthInput = document.getElementById("petBirth");
+  const ownerBirthInput = document.getElementById("ownerBirth");
+  const todayDateInput = document.getElementById("todayDate");
+  const startBtn = document.getElementById("startBtn");
+  const resultBox = document.getElementById("resultBox");
+  const scoreText = document.getElementById("scoreText");
+  const personalityText = document.getElementById("personalityText");
+  const adviceText = document.getElementById("adviceText");
+  const scoreImage = document.getElementById("scoreImage");
+
+  const profileVideo = document.getElementById("profileVideo");
+  const profileName = document.getElementById("profileName");
+  const profileBio = document.getElementById("profileBio");
+  const profileTag = document.getElementById("profileTag");
+
+  const diagnoseGifContainer = document.getElementById("diagnoseGifContainer");
+  const diagnoseGif = document.getElementById("diagnoseGif");
+  const skipButtonContainer = document.getElementById("skipButtonContainer");
+  const skipBtn = document.getElementById("skipBtn");
+
+  const modal = document.getElementById("modal");
+  const modalMessage = document.getElementById("modalMessage");
+  const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+  // --- 初期設定 ---
+  function initializeUI() {
+    // プロフィール情報の動的設定
+    profileVideo.src = SETTINGS.profile.videoSrc;
+    profileName.textContent = SETTINGS.profile.name;
+    profileBio.textContent = SETTINGS.profile.bio;
+    profileTag.textContent = SETTINGS.profile.tag;
+
+    // 質問リストの動的生成
+    populateQuestions(petTypeSelect.value);
+
+    // 診断GIFの設定
+    diagnoseGif.src = SETTINGS.diagnose.gifSrc;
+
+    // スキップボタンの表示・非表示
+    if (SETTINGS.diagnose.allowSkip) {
+      skipButtonContainer.classList.remove('hidden');
+    }
+
+    // 本日の日付をデフォルト値として設定
+    todayDateInput.valueAsDate = new Date();
+  }
+  
+  // 質問の選択肢を動的に生成
+  function populateQuestions(type) {
+    questionSelect.innerHTML = "";
+    const list = SETTINGS.questions[type];
+    list.forEach(q => {
+      const opt = document.createElement("option");
+      opt.value = q;
+      opt.textContent = q;
+      questionSelect.appendChild(opt);
+    });
+  }
+
+  // alertの代替としてモーダルウィンドウを表示
+  function showModal(message) {
+    modalMessage.textContent = message;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  // --- 診断ロジック ---
+  function calculateScore(petType, petBirth, ownerBirth, todayDate) {
+    const diffDays = Math.abs((new Date(petBirth) - new Date(ownerBirth)) / (1000 * 60 * 60 * 24));
+    const todayDay = new Date(todayDate).getDate();
+    let score = 0;
+    if (petType === "dog") {
+      const base = 100 - (diffDays % 40);
+      const randomFactor = Math.floor(Math.random() * 30);
+      score = Math.min(100, Math.floor((base + randomFactor + todayDay) / 1.2));
+    } else {
+      const base = 80 - (diffDays % 60);
+      const randomFactor = Math.floor(Math.random() * 40);
+      score = Math.min(100, Math.floor((base + randomFactor + todayDay) / 1.1));
+    }
+    return score;
+  }
+
+  function getResult(score, petType) {
+    const petResponses = SETTINGS.responses[petType];
+    let result = petResponses.low;
+    if (score >= petResponses.high.score) {
+      result = petResponses.high;
+    } else if (score >= petResponses.mid.score) {
+      result = petResponses.mid;
+    }
+    return result;
+  }
+  
+  // ペットの生年月日を基に性格を分析
+  function analyzePersonality(petBirth) {
+    const date = new Date(petBirth);
+    const day = date.getDate();
+    const index = day % SETTINGS.personalities.length;
+    return SETTINGS.personalities[index];
+  }
+
+  // --- イベントハンドラ ---
+  // モーダルを閉じる
+  modalCloseBtn.addEventListener('click', () => {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  });
+
+  // ペットの種類が変更されたら質問リストを更新
+  petTypeSelect.addEventListener("change", () => {
+    populateQuestions(petTypeSelect.value);
+  });
+
+  // 診断開始ボタンのクリックイベント
+  startBtn.addEventListener("click", () => {
+    const petBirth = petBirthInput.value;
+    const ownerBirth = ownerBirthInput.value;
+    const todayDate = todayDateInput.value;
+    const petType = petTypeSelect.value;
+
+    if (!petBirth || !ownerBirth || !todayDate) {
+      showModal("全ての生年月日と日付を入力してください");
+      return;
+    }
+    
+    // 診断開始演出
+    resultBox.classList.add('hidden');
+    resultBox.classList.remove('is-revealed');
+    diagnoseGifContainer.classList.remove('hidden');
+    diagnoseGifContainer.classList.add('flex');
+
+    let timeoutId = setTimeout(() => {
+      showResults(petType, petBirth, ownerBirth, todayDate);
+    }, SETTINGS.diagnose.durationMs);
+    
+    // スキップボタンのクリックイベント
+    if (SETTINGS.diagnose.allowSkip) {
+      skipBtn.onclick = () => {
+        clearTimeout(timeoutId);
+        showResults(petType, petBirth, ownerBirth, todayDate);
+      };
+    }
+  });
+
+  function showResults(petType, petBirth, ownerBirth, todayDate) {
+    // 診断GIFを非表示にする
+    diagnoseGifContainer.classList.add('hidden');
+    diagnoseGifContainer.classList.remove('flex');
+    
+    const score = calculateScore(petType, petBirth, ownerBirth, todayDate);
+    const result = getResult(score, petType);
+    const personality = analyzePersonality(petBirth);
+
+    // 結果表示
+    scoreText.textContent = `スコア: ${score}点 (${petType === "dog" ? "犬" : "猫"}ロジック)`;
+    personalityText.textContent = `あなたのペットは【${personality}】な性格です。`;
+    adviceText.textContent = result.text;
+    
+    // 画像の選択
+    let asset = SETTINGS.scoreAssets.low;
+    if (score >= SETTINGS.responses[petType].high.score) {
+      asset = SETTINGS.scoreAssets.high;
+    } else if (score >= SETTINGS.responses[petType].mid.score) {
+      asset = SETTINGS.scoreAssets.mid;
+    }
+    scoreImage.src = asset.img;
+
+    // 境界線の色を変更
+    scoreImage.classList.remove('border-indigo-500', 'border-yellow-500', 'border-red-500');
+    scoreImage.classList.add(asset.color);
+
+    // 結果カードを表示し、アニメーションクラスを追加
+    resultBox.classList.remove('hidden');
+    setTimeout(() => {
+      resultBox.classList.add('is-revealed');
+    }, 10);
+  }
+
+  // 初期化
+  window.onload = initializeUI;
+</script>
 </body>
 </html>
