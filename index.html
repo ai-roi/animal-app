@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>アニマルコミュニケーション診断</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f4f6;
+    }
+    .result-card {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease-in-out, transform 0.7s ease-in-out;
+    }
+    .result-card.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #diagnoseGifContainer {
+      transition: all 0.5s ease-in-out;
+      z-index: 50;
+    }
+    .top-info {
+      font-size: 0.75rem;
+      line-height: 1rem;
+      color: #ffffff;
+      background-color: rgba(0, 0, 0, 0.4);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.5rem;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+  <!-- 上部固定情報 -->
+  <div class="fixed top-2 left-2 z-50 md:hidden">
+    <div class="flex flex-col space-y-1">
+      <span class="top-info">アニマルコミュニケーションアプリ</span>
+      <span class="top-info">AIろい製作委員会テンプレ</span>
+      <span class="top-info">オフライン</span>
+    </div>
+  </div>
+
+  <div class="container mx-auto max-w-2xl relative">
+    <!-- プロフィール -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-6 md:flex">
+      <div class="md:flex-shrink-0 relative">
+        <video id="profileVideo" class="h-48 w-full object-cover md:w-48" autoplay loop muted playsinline></video>
+        <div id="profileTag" class="absolute top-2 left-2 bg-indigo-500 text-white text-xs font-bold px-2 py-1 rounded-full uppercase"></div>
+      </div>
+      <div class="p-8">
+        <h2 id="profileName" class="block mt-1 text-2xl leading-tight font-medium text-black"></h2>
+        <p id="profileBio" class="mt-2 text-gray-500"></p>
+        <a href="https://www.example.com" target="_blank" class="block mt-4 text-indigo-500 hover:text-indigo-700 font-bold transition duration-300">公式サイトはこちら</a>
+      </div>
+    </div>
+
+    <!-- 診断フォーム -->
+    <div class="bg-white rounded-xl shadow-lg p-8">
+      <h3 class="text-xl font-semibold text-gray-800 mb-6">診断フォーム</h3>
+
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="petType">ペットの種類</label>
+        <select id="petType" class="shadow border rounded w-full py-2 px-3">
+          <option value="dog">犬</option>
+          <option value="cat">猫</option>
+        </select>
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="petBirth">ペットの生年月日</label>
+        <input type="date" id="petBirth" class="shadow border rounded w-full py-2 px-3">
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="ownerBirth">飼い主の生年月日</label>
+        <input type="date" id="ownerBirth" class="shadow border rounded w-full py-2 px-3">
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="todayDate">本日の日付</label>
+        <input type="date" id="todayDate" class="shadow border rounded w-full py-2 px-3">
+      </div>
+      <div class="mb-6">
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="question">質問</label>
+        <select id="question" class="shadow border rounded w-full py-2 px-3"></select>
+      </div>
+      <button id="startBtn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg w-full">診断開始</button>
+    </div>
+
+    <!-- 結果表示 -->
+    <div id="resultBox" class="result-card hidden mt-6 p-8 rounded-xl shadow-lg">
+      <h3 class="text-xl font-semibold mb-4">診断結果</h3>
+      <div class="flex flex-col items-center">
+        <img id="scoreImage" class="w-48 h-48 rounded-full mb-4 object-cover border-4" alt="診断スコア画像">
+        <p id="scoreText" class="text-lg font-bold text-center"></p>
+        <p id="personalityText" class="mt-2 text-md text-gray-800 text-center"></p>
+        <p id="adviceText" class="mt-2 text-center text-gray-700"></p>
+      </div>
+    </div>
+
+    <!-- 診断中GIF -->
+    <div id="diagnoseGifContainer" class="absolute inset-0 bg-white bg-opacity-90 hidden flex-col items-center justify-center rounded-xl shadow-lg">
+      <img id="diagnoseGif" class="w-2/3 max-w-sm mb-4" alt="診断中GIF">
+      <div id="skipButtonContainer" class="hidden">
+        <button id="skipBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-full">スキップ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル -->
+  <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-lg p-6 shadow-lg text-center">
+      <p id="modalMessage" class="text-lg text-gray-800 mb-4"></p>
+      <button id="modalCloseBtn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg">閉じる</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
