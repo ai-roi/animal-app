@@ -1,5 +1,5 @@
 // =====================
-// 設定オブジェクト
+// 設定
 // =====================
 const SETTINGS = {
   profile: {
@@ -51,7 +51,7 @@ const SETTINGS = {
 };
 
 // =====================
-// DOM要素取得
+// DOM取得
 // =====================
 const questionSelect = document.getElementById("question");
 const petTypeSelect = document.getElementById("petType");
@@ -83,24 +83,18 @@ const modalCloseBtn = document.getElementById("modalCloseBtn");
 // 初期化
 // =====================
 function initializeUI() {
-  // プロフィール設定
   profileVideo.src = SETTINGS.profile.videoSrc;
   profileName.textContent = SETTINGS.profile.name;
   profileBio.textContent = SETTINGS.profile.bio;
   profileTag.textContent = SETTINGS.profile.tag;
 
-  // 質問リスト初期化
   populateQuestions(petTypeSelect.value);
-
-  // 診断GIF設定
   diagnoseGif.src = SETTINGS.diagnose.gifSrc;
 
-  // スキップボタン表示
   if (SETTINGS.diagnose.allowSkip) {
     skipButtonContainer.classList.remove('hidden');
   }
 
-  // 今日の日付をセット
   todayDateInput.valueAsDate = new Date();
 }
 
@@ -154,7 +148,7 @@ function analyzePersonality(petBirth) {
 }
 
 // =====================
-// イベントハンドラ
+// イベント
 // =====================
 modalCloseBtn.addEventListener('click', () => {
   modal.classList.add('hidden');
@@ -176,7 +170,6 @@ startBtn.addEventListener("click", () => {
     return;
   }
 
-  // 診断演出開始
   resultBox.classList.add('hidden');
   resultBox.classList.remove('is-revealed');
   diagnoseGifContainer.classList.remove('hidden');
@@ -188,4 +181,12 @@ startBtn.addEventListener("click", () => {
 
   if (SETTINGS.diagnose.allowSkip) {
     skipBtn.onclick = () => {
-      clearTimeout(timeout
+      clearTimeout(timeoutId);
+      showResults(petType, petBirth, ownerBirth, todayDate);
+    };
+  }
+});
+
+function showResults(petType, petBirth, ownerBirth, todayDate) {
+  diagnoseGifContainer.classList.add('hidden');
+  diagnoseGifContainer.classList.remove
