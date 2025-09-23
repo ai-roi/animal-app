@@ -112,6 +112,7 @@
     <!-- Diagnose GIF and Skip button -->
     <div id="diagnoseGifContainer" class="fixed inset-0 bg-white bg-opacity-90 hidden flex-col items-center justify-center rounded-xl shadow-lg">
       <img id="diagnoseGif" class="w-2/3 max-w-sm mb-4" alt="診断中GIF">
+      <span id="offlineStatus" class="top-info text-xs mt-2 hidden"></span>
       <div id="skipButtonContainer" class="hidden">
         <button id="skipBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-full transition duration-300">スキップ</button>
       </div>
@@ -206,6 +207,7 @@
   const diagnoseGif = document.getElementById("diagnoseGif");
   const skipButtonContainer = document.getElementById("skipButtonContainer");
   const skipBtn = document.getElementById("skipBtn");
+  const offlineStatus = document.getElementById("offlineStatus");
 
   const modal = document.getElementById("modal");
   const modalMessage = document.getElementById("modalMessage");
@@ -325,6 +327,12 @@
     resultBox.classList.remove('is-revealed');
     diagnoseGifContainer.classList.remove('hidden');
     diagnoseGifContainer.classList.add('flex');
+    
+    // オフライン状態をチェックして表示
+    if (!navigator.onLine) {
+      offlineStatus.textContent = "オフラインモードで診断中です";
+      offlineStatus.classList.remove('hidden');
+    }
 
     let timeoutId = setTimeout(() => {
       showResults(petType, petBirth, ownerBirth, todayDate);
@@ -345,6 +353,7 @@
     // 診断GIFを非表示にする
     diagnoseGifContainer.classList.add('hidden');
     diagnoseGifContainer.classList.remove('flex');
+    offlineStatus.classList.add('hidden');
     
     const score = calculateScore(petType, petBirth, ownerBirth, todayDate);
     const result = getResult(score, petType);
@@ -393,3 +402,4 @@
 </script>
 </body>
 </html>
+
