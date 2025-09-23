@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>アニマルコミュニケーション診断</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="manifest" href="/manifest.json">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
     body {
@@ -109,7 +110,7 @@
     </div>
 
     <!-- Diagnose GIF and Skip button -->
-    <div id="diagnoseGifContainer" class="absolute inset-0 bg-white bg-opacity-90 hidden flex-col items-center justify-center rounded-xl shadow-lg">
+    <div id="diagnoseGifContainer" class="fixed inset-0 bg-white bg-opacity-90 hidden flex-col items-center justify-center rounded-xl shadow-lg">
       <img id="diagnoseGif" class="w-2/3 max-w-sm mb-4" alt="診断中GIF">
       <div id="skipButtonContainer" class="hidden">
         <button id="skipBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-full transition duration-300">スキップ</button>
@@ -126,6 +127,9 @@
   </div>
 
 <script>
+  // 診断済みの日付を保存する変数
+  let diagnosedDate = null;
+
   // アプリケーション設定
   const SETTINGS = {
     profile: {
@@ -194,7 +198,6 @@
 
   const profileVideo = document.getElementById("profileVideo");
   const profileImage = document.getElementById("profileImage");
-  // const trainerIconImage = document.getElementById("trainerIconImage"); // プロフィールアイコン削除のためコメントアウト
   const profileName = document.getElementById("profileName");
   const profileBio = document.getElementById("profileBio");
   const profileTag = document.getElementById("profileTag");
@@ -213,7 +216,6 @@
     // プロフィール情報の動的設定
     profileVideo.src = SETTINGS.profile.videoSrc;
     profileImage.src = SETTINGS.profile.imageSrc;
-    // trainerIconImage.src = SETTINGS.profile.imageSrc; // プロフィールアイコン削除のためコメントアウト
     profileName.textContent = SETTINGS.profile.name;
     profileBio.textContent = SETTINGS.profile.bio;
     profileTag.textContent = SETTINGS.profile.tag;
@@ -311,7 +313,13 @@
       showModal("全ての生年月日と日付を入力してください");
       return;
     }
-    
+    
+    // 同じ日付での複数回診断を防止
+    if (diagnosedDate === todayDate) {
+      showModal("本日の診断は既に完了しています。明日以降に再度お試しください。");
+      return;
+    }
+    
     // 診断開始演出
     resultBox.classList.add('hidden');
     resultBox.classList.remove('is-revealed');
@@ -320,6 +328,7 @@
 
     let timeoutId = setTimeout(() => {
       showResults(petType, petBirth, ownerBirth, todayDate);
+      diagnosedDate = todayDate;
     }, SETTINGS.diagnose.durationMs);
     
     // スキップボタンのクリックイベント
@@ -327,6 +336,7 @@
       skipBtn.onclick = () => {
         clearTimeout(timeoutId);
         showResults(petType, petBirth, ownerBirth, todayDate);
+        diagnosedDate = todayDate;
       };
     }
   });
@@ -363,6 +373,19 @@
     setTimeout(() => {
       resultBox.classList.add('is-revealed');
     }, 10);
+  }
+
+  // サービスワーカーの登録
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/service-worker.js')
+        .then(registration => {
+          console.log('Service Worker registered with scope:', registration.scope);
+        })
+        .catch(err => {
+          console.log('Service Worker registration failed:', err);
+        });
+    });
   }
 
   // 初期化
