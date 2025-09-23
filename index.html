@@ -36,7 +36,7 @@
     }
   </style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+<body class="bg-gray-100 flex items-center justify-center p-4 min-h-screen">
   <!-- Mobile UI Top Info -->
   <div class="fixed top-2 left-2 z-50 md:hidden">
     <div class="flex flex-col space-y-1">
@@ -46,16 +46,20 @@
     </div>
   </div>
 
-  <div class="container mx-auto max-w-2xl relative">
+  <div class="container mx-auto max-w-2xl relative p-2">
     <!-- Profile Section -->
-    <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-6 md:flex">
-      <div class="md:flex-shrink-0 relative">
-        <!-- Profile Video -->
-        <video id="profileVideo" class="h-48 w-full object-cover md:w-48" autoplay loop muted playsinline></video>
-        <div id="profileTag" class="absolute top-2 left-2 bg-indigo-500 text-white text-xs font-bold px-2 py-1 rounded-full uppercase"></div>
-      </div>
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-6 relative">
+      <!-- 動画をプロフィールの冒頭に戻しました -->
+      <video id="profileVideo" class="h-48 w-full object-cover" autoplay loop muted playsinline onerror="this.style.display='none'; document.getElementById('profileImage').style.display='block';"></video>
+      <!-- Fallback画像も動画の後に配置しました -->
+      <img id="profileImage" src="" alt="トレーナーのプロフィール画像" class="h-48 w-full object-cover hidden" />
       <div class="p-8">
-        <h2 id="profileName" class="block mt-1 text-2xl leading-tight font-medium text-black"></h2>
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center">
+            <h2 id="profileName" class="text-2xl leading-tight font-medium text-black"></h2>
+            <span id="profileTag" class="ml-4 bg-indigo-500 text-white text-xs font-bold px-2 py-1 rounded-full uppercase"></span>
+          </div>
+        </div>
         <p id="profileBio" class="mt-2 text-gray-500"></p>
         <a href="https://www.example.com" target="_blank" class="block mt-4 text-indigo-500 hover:text-indigo-700 font-bold transition duration-300">公式サイトはこちら</a>
       </div>
@@ -118,21 +122,24 @@
     <div class="bg-white rounded-lg p-6 shadow-lg text-center">
       <p id="modalMessage" class="text-lg text-gray-800 mb-4"></p>
       <button id="modalCloseBtn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg focus:outline-none">閉じる</button>
-    </div>
+     </div>
   </div>
 
 <script>
   // アプリケーション設定
   const SETTINGS = {
     profile: {
-      videoSrc: "https://placehold.co/192x192/4F46E5/ffffff/mp4?text=AC",
-      imageSrc: "images/profile.png",
+      // GitHub Pagesのファイル構成に合わせてパスを修正しました。
+      videoSrc: "videos/profile-intro.mp4",
+      // プロフィール画像も用意されていますが、現在は動画が優先されます。
+      imageSrc: "images/profile.png", 
       name: "アニマルコミュニケーター",
       tag: "公式",
       bio: "犬と猫それぞれに合わせた質問とロジックで診断します。あなたのペットの気持ちを知ってみませんか？"
     },
     diagnose: {
-      gifSrc: "https://placehold.co/192x192/4F46E5/ffffff/gif?text=診断中",
+      // 診断中のGIFのパスを修正しました。
+      gifSrc: "images/diagnose.gif",
       durationMs: 2500,
       allowSkip: true
     },
@@ -186,6 +193,8 @@
   const scoreImage = document.getElementById("scoreImage");
 
   const profileVideo = document.getElementById("profileVideo");
+  const profileImage = document.getElementById("profileImage");
+  // const trainerIconImage = document.getElementById("trainerIconImage"); // プロフィールアイコン削除のためコメントアウト
   const profileName = document.getElementById("profileName");
   const profileBio = document.getElementById("profileBio");
   const profileTag = document.getElementById("profileTag");
@@ -203,6 +212,8 @@
   function initializeUI() {
     // プロフィール情報の動的設定
     profileVideo.src = SETTINGS.profile.videoSrc;
+    profileImage.src = SETTINGS.profile.imageSrc;
+    // trainerIconImage.src = SETTINGS.profile.imageSrc; // プロフィールアイコン削除のためコメントアウト
     profileName.textContent = SETTINGS.profile.name;
     profileBio.textContent = SETTINGS.profile.bio;
     profileTag.textContent = SETTINGS.profile.tag;
